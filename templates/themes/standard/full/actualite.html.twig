@@ -1,0 +1,87 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block content %}
+<style>
+    .article-container {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+    .article-header {
+        border-bottom: 2px solid #f1f5f9;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+    }
+    .article-body {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: #334155;
+    }
+    /* Style pour les images à l'intérieur du RichText Ibexa */
+    .article-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+        margin: 1.5rem 0;
+    }
+    .breadcrumb-item a {
+        color: var(--omrane-red);
+        text-decoration: none;
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+
+            {# Navigation #}
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="/actualites">Actualités</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Article</li>
+                </ol>
+            </nav>
+
+            <article class="article-container shadow-sm p-4 p-md-5">
+                <header class="article-header">
+                    {# Badge de catégorie ou date (si disponible) #}
+                    <span class="badge bg-light text-danger mb-3 px-3 py-2 rounded-pill fw-bold">
+                        Actualité Al Nassim
+                    </span>
+
+                    <h1 class="display-5 fw-bold text-dark">
+                        {{ ibexa_content_name(content) }}
+                    </h1>
+                    
+                    <p class="text-muted small mt-3">
+                        <i class="bi bi-calendar3 me-2"></i> Publié le {{ content.versionInfo.creationDate|date('d/m/Y') }}
+                    </p>
+                </header>
+
+                <div class="article-body">
+                    {# Sécurité sur le champ de contenu #}
+                    {% if content.fields.contenu is defined and not ibexa_field_is_empty(content, 'contenu') %}
+                        {{ ibexa_render_field(content, 'contenu') }}
+                    {% elseif content.fields.description is defined and not ibexa_field_is_empty(content, 'description') %}
+                        {# Fallback si le champ s'appelle description #}
+                        {{ ibexa_render_field(content, 'description') }}
+                    {% else %}
+                        <div class="alert alert-light border">
+                            <i class="bi bi-info-circle me-2"></i> Le contenu de cet article est en cours de rédaction.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <footer class="mt-5 pt-4 border-top">
+                    <a href="javascript:history.back()" class="btn btn-outline-dark rounded-pill px-4">
+                        <i class="bi bi-arrow-left me-2"></i> Retour aux actualités
+                    </a>
+                </footer>
+            </article>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,30 +1,187 @@
-<!doctype html>
-<html lang="{{ app.request.locale|replace({'_': '-'}) }}">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-    <link rel="icon" type="image/x-icon" href="{{ asset('bundles/ibexaadminui/img/favicon.ico') }}" />
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Al Nassim - Portail National du Logement{% endblock %}</title>
+    
+    {# Polices & Icônes #}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-    {% block meta %}{% endblock %}
+    <style>
+        :root {
+            --omrane-red: #E02F35;
+            --omrane-dark: #0F172A; /* Bleu nuit plus moderne */
+            --soft-gray: #F8FAFC;
+        }
 
-    {% if content is defined and title is not defined %}
-        {% set title = ibexa_content_name( content ) %}
-    {% endif %}
-    <title>{{ title|default( 'Home' ) }}</title>
-    <meta name="generator" content="Ibexa Open Source"/>
-    {% if content is defined and content.contentInfo.mainLocationId %}
-        <link rel="canonical" href="{{ ibexa_path(content) }}" />
-    {% endif %}
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--soft-gray);
+            color: #1e293b;
+        }
 
-    {% block stylesheets %}
-        {{ encore_entry_link_tags('app') }}
-    {% endblock %}
+        /* Navbar Modernisée */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 0.5rem 1.2rem !important;
+            transition: all 0.3s;
+            opacity: 0.9;
+        }
+
+        .nav-link:hover {
+            color: var(--omrane-red) !important;
+            opacity: 1;
+        }
+
+        .nav-link.active {
+            color: var(--omrane-red) !important;
+        }
+
+        /* Bouton Spécial Projets */
+        .btn-cta {
+            background: var(--omrane-red);
+            color: white !important;
+            border-radius: 50px;
+            padding: 0.6rem 1.5rem !important;
+            margin-left: 10px;
+        }
+
+        /* Main Content */
+        main {
+            min-height: 80vh;
+            padding-top: 20px;
+        }
+
+        /* Footer Institutionnel */
+        footer {
+            background-color: var(--omrane-dark);
+            color: #94a3b8;
+            padding: 60px 0 30px;
+        }
+
+        .footer-title {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: 0.3s;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .footer-link:hover { color: white; transform: translateX(5px); }
+
+        .copyright-bar {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 40px;
+            padding-top: 25px;
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
 </head>
 <body>
-{% block content %}
-{% endblock %}
 
-{% block javascripts %}
-    {{ encore_entry_script_tags('app') }}
-{% endblock %}
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            <span class="text-white">Al</span><span style="color: var(--omrane-red);">Nassim</span>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/">Accueil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/residence-al-nassim-bahr">Programmes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/al-nassim-lance-500-logements-sociaux-a-casablanca">Actualités</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/rabat-sale-kenitra">Régions</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn-cta shadow-sm" href="/contact">Nous Contacter</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <h5 class="footer-title">Al Nassim</h5>
+                <p class="small pe-lg-5">
+                    Portail de référence pour l'habitat et le logement social au Maroc. Nous facilitons l'accès à la propriété pour tous.
+                </p>
+                <div class="d-flex gap-3 mt-3">
+                    <a href="#" class="text-white"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" class="text-white"><i class="bi bi-twitter-x"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="footer-title">Navigation</h6>
+                <a href="/" class="footer-link small">Accueil</a>
+                <a href="/residence-al-nassim-bahr" class="footer-link small">Programmes</a>
+                <a href="/rabat-sale-kenitra" class="footer-link small">Régions</a>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="footer-title">Légal</h6>
+                <a href="#" class="footer-link small">Mentions légales</a>
+                <a href="#" class="footer-link small">Confidentialité</a>
+                <a href="#" class="footer-link small">Contact</a>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="footer-title">Newsletter</h6>
+                <p class="small">Restez informé des nouveaux programmes.</p>
+                <div class="input-group mb-3 shadow-sm">
+                    <input type="text" class="form-control border-0" placeholder="Votre email">
+                    <button class="btn btn-danger px-3"><i class="bi bi-send"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row copyright-bar">
+            <div class="col-md-12 text-center">
+                <p class="mb-0 small">© {{ "now"|date("Y") }} Al Nassim — Tous droits réservés</p>
+                <p class="text-muted" style="font-size: 0.7rem;">Plateforme propulsée par Ibexa DXP</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block javascripts %}{% endblock %}
 </body>
 </html>

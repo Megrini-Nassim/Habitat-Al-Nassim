@@ -5,6 +5,7 @@
         "php": ">=7.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "doctrine/instantiator": "^1.5",
         "ibexa/oss": "4.6.29",
         "nyholm/psr7": "^1.8",
         "symfony/console": "5.4.*",

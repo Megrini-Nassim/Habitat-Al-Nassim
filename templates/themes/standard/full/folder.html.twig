@@ -1,137 +1,65 @@
 {% extends "@ibexadesign/pagelayout.html.twig" %}
 
+{% block title %}{{ mode == 'villes' ? 'Destinations' : (mode == 'blog' ? 'Guides de voyage' : ibexa_content_name(content)) }} — Al Nassim{% endblock %}
+
 {% block content %}
-<style>
-    /* Hero Banner Style */
-    .hero-banner {
-        background: #0F172A; /* Votre --omrane-dark */
-        color: white;
-        padding: 60px 0;
-        margin-top: -20px;
-        border-radius: 0 0 40px 40px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
-    /* Card Design */
-    .program-card {
-        border: none;
-        border-radius: 20px;
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-        background: #ffffff;
-        overflow: hidden;
-    }
-
-    .program-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important;
-    }
-
-    .img-container {
-        height: 220px;
-        overflow: hidden;
-        position: relative;
-        background: #f1f5f9;
-    }
-
-    .img-container img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .price-badge {
-        position: absolute;
-        bottom: 15px;
-        right: 15px;
-        background: #E02F35; /* Votre --omrane-red */
-        color: white;
-        padding: 6px 14px;
-        border-radius: 50px;
-        font-weight: 700;
-        font-size: 0.85rem;
-        box-shadow: 0 4px 10px rgba(224, 47, 53, 0.3);
-    }
-
-    .btn-details {
-        border-radius: 12px;
-        font-weight: 600;
-        transition: 0.3s;
-    }
-
-    .location-text {
-        font-size: 0.9rem;
-        color: #64748b;
-    }
-</style>
-
-{# EN-TÊTE DE LA PAGE #}
-<div class="hero-banner mb-5">
-    <div class="container text-center">
-        <h1 class="display-5 fw-bold mb-3">{{ ibexa_content_name(content) }}</h1>
-        <p class="lead opacity-75">Explorez les programmes immobiliers disponibles au Maroc</p>
+<section class="section-sm bg-soft border-bottom">
+    <div class="container-xxl py-3">
+        {% if mode == 'villes' %}
+            <span class="eyebrow">Destinations</span>
+            <h1 class="display-6 mt-1 mb-2">Explorez le Maroc, ville par ville</h1>
+            <p class="text-muted mb-0">Des médinas millénaires aux plages de l'Atlantique : choisissez votre prochaine escapade.</p>
+        {% elseif mode == 'blog' %}
+            <span class="eyebrow">Inspiration</span>
+            <h1 class="display-6 mt-1 mb-2">Guides de voyage</h1>
+            <p class="text-muted mb-0">Nos conseils, itinéraires et bonnes adresses pour réussir votre séjour.</p>
+        {% else %}
+            <h1 class="display-6 mb-0">{{ ibexa_content_name(content) }}</h1>
+        {% endif %}
     </div>
-</div>
+</section>
 
-<div class="container mb-5">
-    <div class="row g-4">
-       {# REMPLACEZ VOTRE BOUCLE PAR CELLE-CI #}
-
-{% for child in children %}
-    <div class="col-md-4">
-        <article class="card program-card shadow-sm h-100">
-            
-            <div class="img-container">
-                {# Sécurité Totale pour l'Image #}
-                {% if child.content.fields.image is defined and not ibexa_field_is_empty(child.content, 'image') %}
-                    {{ ibexa_render_field(child.content, 'image', { parameters: { alias: 'medium' } }) }}
+<section class="section">
+    <div class="container-xxl">
+        {% if mode == 'villes' %}
+            <div class="row g-4">
+                {% for v in villes %}
+                    <div class="col-sm-6 col-lg-4 reveal">
+                        <a href="{{ v.url }}" class="city-card" style="aspect-ratio: 4 / 3">
+                            {% if v.image %}<img src="{{ v.image }}" alt="{{ v.nom }}" loading="lazy">{% endif %}
+                            <span class="pill">{{ app_pluriel(v.nombre, 'logement') }}</span>
+                            <div class="body">
+                                <h3>{{ v.nom }}</h3>
+                                <div class="meta">{{ v.accroche }}</div>
+                                {% if v.prixMin %}<div class="meta fw-bold mt-1">dès {{ v.prixMin|dh }} / nuit</div>{% endif %}
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elseif mode == 'blog' %}
+            <div class="row g-4">
+                {% for a in articles %}
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <a href="{{ a.url }}" class="post-card">
+                            <div class="img">{% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy">{% endif %}</div>
+                            <div class="small text-muted mb-1">{{ a.date ? a.date|date('d/m/Y') }}</div>
+                            <h3>{{ a.titre }}</h3>
+                        </a>
+                    </div>
                 {% else %}
-                    <div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted">
-                        <i class="bi bi-image fs-1 opacity-25"></i>
-                    </div>
-                {% endif %}
-
-                {# Sécurité Totale pour le Prix #}
-                <div class="price-badge">
-                    {% if child.content.fields.prix is defined and not ibexa_field_is_empty(child.content, 'prix') %}
-                        {{ ibexa_field_value(child.content, 'prix') }} DH
-                    {% else %}
-                        Prix sur demande
-                    {% endif %}
-                </div>
+                    <p class="text-muted">Aucun article pour le moment.</p>
+                {% endfor %}
             </div>
-
-            <div class="card-body d-flex flex-column p-4">
-                {# Sécurité Totale pour la Ville #}
-                <div class="location-text mb-2">
-                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>
-                    {% if child.content.fields.ville is defined and not ibexa_field_is_empty(child.content, 'ville') %}
-                        {{ ibexa_field_value(child.content, 'ville') }}
-                    {% else %}
-                        Localisation non précisée
-                    {% endif %}
-                </div>
-
-                <h4 class="card-title fw-bold mb-3">
-                    {{ ibexa_content_name(child.content) }}
-                </h4>
-
-                {# Sécurité Totale pour la Description #}
-                {% if child.content.fields.description is defined and not ibexa_field_is_empty(child.content, 'description') %}
-                    <div class="text-muted small mb-4">
-                        {# On utilise render_field pour les champs riches (RichText) ou field_value pour le texte simple #}
-                        {{ ibexa_field_value(child.content, 'description')|u.truncate(90, '...') }}
-                    </div>
-                {% endif %}
-
-                <div class="mt-auto">
-                    <a href="{{ ibexa_path(child) }}" class="btn btn-outline-danger w-100 btn-details">
-                        Voir le programme
-                    </a>
-                </div>
+        {% else %}
+            <div class="list-group list-group-flush">
+                {% for enfant in enfants %}
+                    <a href="{{ ibexa_path(enfant) }}" class="list-group-item list-group-item-action py-3">{{ enfant.contentInfo.name }}</a>
+                {% else %}
+                    <p class="text-muted">Ce dossier est vide.</p>
+                {% endfor %}
             </div>
-        </article>
+        {% endif %}
     </div>
-{% endfor %}
-    </div>
-</div>
+</section>
 {% endblock %}

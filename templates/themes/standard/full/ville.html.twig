@@ -1,0 +1,48 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+{% set nom = ibexa_field_value(content, 'nom') %}
+
+{% block title %}Locations à {{ nom }} : riads, villas, appartements — Al Nassim{% endblock %}
+{% block meta_description %}{{ ibexa_field_value(content, 'accroche') }} — {{ app_pluriel(recherche.total, 'logement') }} à louer à {{ nom }}.{% endblock %}
+
+{% block content %}
+<section class="hero" style="min-height:420px">
+    {% if image %}<div class="hero-bg" style="background-image:url('{{ image }}')"></div>{% endif %}
+    <div class="container-xxl py-5">
+        <nav class="small mb-3"><a href="/" class="text-white-50">Accueil</a> <i class="bi bi-chevron-right text-white-50 mx-1" style="font-size:.7rem"></i> <a href="/villes" class="text-white-50">Destinations</a></nav>
+        <h1 class="mb-2">{{ nom }}</h1>
+        <p class="lead mb-4">{{ ibexa_field_value(content, 'accroche') }}</p>
+        {% include '@ibexadesign/components/search_bar.html.twig' with {villes: villes, criteres: criteres} %}
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container-xxl">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <span class="eyebrow">Découvrir {{ nom }}</span>
+                <div class="prose mt-2">
+                    {% for p in ibexa_field_value(content, 'description').text|default('')|split("\n\n") %}<p>{{ p }}</p>{% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-4 rounded-an-lg bg-sand">
+                    <div class="fw-bold mb-2"><i class="bi bi-lightbulb text-brand"></i> Bon à savoir</div>
+                    <ul class="small mb-0 ps-3">
+                        <li>{{ app_pluriel(recherche.total, 'logement disponible', 'logements disponibles') }}</li>
+                        <li>Réduction de 10 % dès 7 nuits</li>
+                        <li>Assistance 7j/7 pendant votre séjour</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include '@ibexadesign/components/resultats.html.twig' with {
+    criteres: criteres,
+    recherche: recherche,
+    catalogue: catalogue,
+    actionUrl: ibexa_path(location),
+    titre: 'Où dormir à ' ~ nom,
+} %}
+{% endblock %}

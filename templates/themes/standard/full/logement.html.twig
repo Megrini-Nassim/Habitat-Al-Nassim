@@ -1,0 +1,235 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+{% set l = logement %}
+
+{% block title %}{{ l.titre }} · {{ l.ville }} — Al Nassim{% endblock %}
+{% block meta_description %}{{ l.resume }}{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+    {# ---------- En-tête #}
+    <nav aria-label="Fil d'Ariane" class="small mb-2">
+        <a href="/" class="text-muted">Accueil</a> <i class="bi bi-chevron-right text-muted mx-1" style="font-size:.7rem"></i>
+        <a href="{{ l.villeUrl }}" class="text-muted">{{ l.ville }}</a> <i class="bi bi-chevron-right text-muted mx-1" style="font-size:.7rem"></i>
+        <span>{{ l.type }}</span>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="h2 mb-2">{{ l.titre }}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-2 small fw-semibold">
+                <span><i class="bi bi-star-fill"></i> {{ l.note|note }}</span>
+                {% if l.nbAvis %}<span>·</span><a href="#avis" class="text-decoration-underline">{{ app_pluriel(l.nbAvis, 'avis', 'avis') }}</a>{% endif %}
+                {% if l.coupDeCoeur %}<span>·</span><span><i class="bi bi-award-fill text-brand"></i> Coup de cœur</span>{% endif %}
+                <span>·</span><a href="#carte" class="text-decoration-underline">{{ l.quartier }}, {{ l.ville }}, Maroc</a>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light btn-sm" type="button" data-share><i class="bi bi-box-arrow-up"></i> Partager</button>
+            <button class="btn btn-light btn-sm position-relative" type="button" data-favori="{{ l.id }}" data-url="{{ path('app_favori_basculer', {id: l.id}) }}" aria-pressed="{{ estFavori ? 'true' : 'false' }}">
+                <i class="bi {{ estFavori ? 'bi-heart-fill text-brand' : 'bi-heart' }}"></i> <span class="label">{{ estFavori ? 'Enregistré' : 'Enregistrer' }}</span>
+            </button>
+        </div>
+    </div>
+
+    {# ---------- Galerie #}
+    <div class="gallery mb-5">
+        {% for photo in l.photosGrandes|slice(0, 5) %}
+            <a href="{{ photo }}" data-lightbox="{{ loop.index0 }}"><img src="{{ photo }}" alt="{{ l.titre }} — photo {{ loop.index }}" {{ loop.first ? 'fetchpriority="high"' : 'loading="lazy"' }}></a>
+        {% endfor %}
+        {% if l.photosGrandes|length > 1 %}
+            <button class="all-photos btn btn-sm" type="button" data-lightbox="0"><i class="bi bi-grid-3x3-gap"></i> Afficher toutes les photos</button>
+        {% endif %}
+    </div>
+
+    <div class="row g-5">
+        {# ---------- Colonne principale #}
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="h4 mb-1">{{ l.type }} entier · hôte : {{ l.hote }}</h2>
+                    <div class="facts text-muted">
+                        <span>{{ app_pluriel(l.capacite, 'voyageur') }}</span>
+                        <span>{{ app_pluriel(l.chambres, 'chambre') }}</span>
+                        <span>{{ app_pluriel(l.lits, 'lit') }}</span>
+                        <span>{{ app_pluriel(l.sdb, 'salle de bain', 'salles de bain') }}</span>
+                        {% if l.superficie %}<span>{{ l.superficie }} m²</span>{% endif %}
+                    </div>
+                </div>
+                <span class="avatar avatar-lg brand-bg flex-shrink-0">{{ l.hote|first|upper }}</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="d-grid gap-4">
+                {% if l.instantane %}
+                    <div class="highlight"><i class="bi bi-lightning-charge"></i><div><div class="fw-bold">Réservation instantanée</div><div class="text-muted small">Votre séjour est confirmé immédiatement, sans attendre l'hôte.</div></div></div>
+                {% else %}
+                    <div class="highlight"><i class="bi bi-chat-heart"></i><div><div class="fw-bold">Demande de réservation</div><div class="text-muted small">L'hôte confirme votre demande en général sous 24 h.</div></div></div>
+                {% endif %}
+                <div class="highlight"><i class="bi bi-geo-alt"></i><div><div class="fw-bold">{{ l.quartier }}</div><div class="text-muted small">Un emplacement apprécié des voyageurs à {{ l.ville }}.</div></div></div>
+                <div class="highlight"><i class="bi bi-calendar-x"></i><div><div class="fw-bold">Annulation {{ l.annulation|lower }}</div><div class="text-muted small">{{ l.annulationDetail }}</div></div></div>
+                {% if l.hoteDepuis %}
+                    <div class="highlight"><i class="bi bi-person-check"></i><div><div class="fw-bold">{{ l.hote }} est hôte depuis {{ l.hoteDepuis }}</div><div class="text-muted small">Une expérience reconnue de l'accueil des voyageurs.</div></div></div>
+                {% endif %}
+            </div>
+
+            <div class="divider"></div>
+
+            <h2 class="h4 mb-3">À propos de ce logement</h2>
+            {% if l.resume %}<p class="fw-semibold">{{ l.resume }}</p>{% endif %}
+            <div class="prose">{{ ibexa_render_field(content, 'description') }}</div>
+
+            <div class="divider"></div>
+
+            <h2 class="h4 mb-3">Ce que propose ce logement</h2>
+            <div class="row">
+                {% for idx, nom in tousEquipements %}
+                    {% set present = l.equipements[idx] is defined %}
+                    {% if present or idx in [0, 1, 2, 4] %}
+                        <div class="col-sm-6"><div class="amenity {{ present ? '' : 'off' }}"><i class="bi {{ equipementsIcones[idx] }}"></i> {{ nom }}</div></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="divider"></div>
+
+            <h2 class="h4 mb-3">Choisissez vos dates</h2>
+            <p class="text-muted">Les nuits barrées sont déjà réservées. Séjour de 7 nuits ou plus : <strong>-{{ (bareme.semaine * 100)|round }} %</strong>, 28 nuits ou plus : <strong>-{{ (bareme.mois * 100)|round }} %</strong>.</p>
+            <button type="button" class="btn btn-outline-ink" data-open-calendar><i class="bi bi-calendar3"></i> Ouvrir le calendrier</button>
+
+            {% if l.regles %}
+                <div class="divider"></div>
+                <h2 class="h4 mb-3">Règlement intérieur</h2>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    {% for regle in l.regles|split("\n") %}{% if regle|trim %}<li><i class="bi bi-check2 me-2"></i>{{ regle }}</li>{% endif %}{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        {# ---------- Carte de réservation #}
+        <div class="col-lg-5">
+            <form id="booking" class="booking-card ms-lg-4" method="post" action="{{ path('app_logement_reserver', {id: l.id}) }}"
+                  data-config="{{ {prix: l.prix, menage: l.menage, instantane: l.instantane, reserve: periodesReservees, bareme: bareme}|json_encode|e('html_attr') }}">
+                <a id="reserver"></a>
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <div><span class="price-big">{{ l.prix|dh }}</span> <span class="text-muted">/ nuit</span></div>
+                    <span class="small fw-semibold"><i class="bi bi-star-fill"></i> {{ l.note|note }}{% if l.nbAvis %} · <a href="#avis" class="text-muted text-decoration-underline">{{ l.nbAvis }} avis</a>{% endif %}</span>
+                </div>
+                {% if l.instantane %}<div class="mb-3"><span class="instant-badge"><i class="bi bi-lightning-charge-fill"></i> Réservation instantanée</span></div>{% endif %}
+
+                <div class="booking-grid mb-3">
+                    <div class="row-top">
+                        <div class="cell"><label for="show-arrivee">Arrivée</label><input id="show-arrivee" placeholder="Ajouter une date" readonly></div>
+                        <div class="cell"><label for="show-depart">Départ</label><input id="show-depart" placeholder="Ajouter une date" readonly></div>
+                    </div>
+                    <div class="cell d-flex justify-content-between align-items-center">
+                        <div><label>Voyageurs</label><span class="small text-muted">Maximum {{ l.capacite }}</span></div>
+                        <div class="stepper" data-stepper>
+                            <button type="button" data-dec aria-label="Moins de voyageurs"><i class="bi bi-dash"></i></button>
+                            <output>{{ prefill.voyageurs }}</output>
+                            <button type="button" data-inc aria-label="Plus de voyageurs"><i class="bi bi-plus"></i></button>
+                            <input type="hidden" name="voyageurs" value="{{ prefill.voyageurs }}" min="1" max="{{ l.capacite }}">
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="arrivee" value="{{ prefill.arrivee }}">
+                <input type="hidden" name="depart" value="{{ prefill.depart }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ l.id) }}">
+
+                {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+                    <details class="mb-3 small">
+                        <summary class="fw-semibold">Ajouter un téléphone ou un message pour l'hôte</summary>
+                        <input type="tel" name="telephone" class="form-control form-control-sm mt-2" placeholder="Téléphone (facultatif)" maxlength="20">
+                        <textarea name="message" class="form-control form-control-sm mt-2" rows="3" maxlength="2000" placeholder="Bonjour {{ l.hote }}, nous arriverons vers…"></textarea>
+                    </details>
+                {% endif %}
+
+                <button id="btn-reserver" type="submit" class="btn btn-brand w-100 py-3 fs-6">Vérifier la disponibilité</button>
+                <p id="booking-hint" class="text-center small text-muted mt-2 mb-0"></p>
+                <div id="price-lines" class="price-lines mt-3" hidden></div>
+                {% if not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+                    <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-info-circle"></i> Vous serez invité à vous connecter pour confirmer.</p>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {# ---------- Avis #}
+    <div class="divider" id="avis"></div>
+    <div class="row g-5">
+        <div class="col-lg-4">
+            <div class="d-flex align-items-center gap-2 mb-3"><i class="bi bi-star-fill fs-3"></i><span class="rating-big">{{ l.note|note }}</span><span class="text-muted">· {{ app_pluriel(l.nbAvis, 'avis', 'avis') }}</span></div>
+            {% if avis|length %}
+                <div class="rating-bars d-grid gap-2 small">
+                    {% for n in 5..1 %}
+                        <div class="d-flex align-items-center gap-2"><span style="width:10px">{{ n }}</span><div class="bar"><span style="width:{{ (repartition[n] / avis|length * 100)|round }}%"></span></div><span class="text-muted" style="width:24px">{{ repartition[n] }}</span></div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if peutDonnerAvis %}
+                <form method="post" action="{{ path('app_logement_avis', {id: l.id}) }}" class="mt-4 p-3 border rounded-an">
+                    <div class="fw-bold mb-1">Vous avez séjourné ici ?</div>
+                    <div class="star-input mb-2">
+                        {% for n in 5..1 %}<input type="radio" name="note" id="note{{ n }}" value="{{ n }}" required><label for="note{{ n }}" title="{{ n }}/5"><i class="bi bi-star-fill"></i></label>{% endfor %}
+                    </div>
+                    <textarea name="commentaire" class="form-control mb-2" rows="3" minlength="10" maxlength="2000" required placeholder="Partagez votre expérience…"></textarea>
+                    <input type="hidden" name="_token" value="{{ csrf_token('avis' ~ l.id) }}">
+                    <button class="btn btn-ink w-100">Publier mon avis</button>
+                </form>
+            {% endif %}
+        </div>
+        <div class="col-lg-8">
+            {% if avis|length %}
+                <div class="row g-4">
+                    {% for a in avis|slice(0, 8) %}
+                        <div class="col-md-6 review">
+                            <div class="who"><span class="avatar">{{ a.initiale }}</span><div><div class="fw-bold">{{ a.auteurNom }}</div><div class="small text-muted">{{ a.createdAt|date('m/Y') }}</div></div></div>
+                            <div class="stars mb-1">{% for i in 1..5 %}<i class="bi {{ i <= a.note ? 'bi-star-fill' : 'bi-star' }}"></i>{% endfor %}</div>
+                            <p>{{ a.commentaire }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state"><i class="bi bi-chat-square-heart"></i><p class="mt-2 mb-0">Pas encore d'avis. Soyez le premier à séjourner ici !</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ---------- Carte #}
+    {% if l.lat is not null %}
+        <div class="divider" id="carte"></div>
+        <h2 class="h4 mb-1">Où vous dormirez</h2>
+        <p class="text-muted">{{ l.quartier }}, {{ l.ville }}. L'adresse exacte vous est communiquée après la réservation.</p>
+        <div class="map-box" style="height:420px" data-map-point="{{ l.lat }},{{ l.lng }}" data-zoom="14"></div>
+    {% endif %}
+
+    {# ---------- Similaires #}
+    {% if similaires|length %}
+        <div class="divider"></div>
+        <h2 class="h4 mb-4">Vous aimerez aussi</h2>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            {% for s in similaires %}<div class="col">{% include '@ibexadesign/components/logement_card.html.twig' with {l: s} %}</div>{% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+{# ---------- Galerie plein écran #}
+<div class="modal fade lightbox" id="lightbox" tabindex="-1" aria-label="Photos du logement" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header border-0"><button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+            <div class="modal-body d-flex align-items-center">
+                <div id="lightbox-carousel" class="carousel slide w-100">
+                    <div class="carousel-inner">
+                        {% for photo in l.photosGrandes %}
+                            <div class="carousel-item {{ loop.first ? 'active' }}"><img src="{{ photo }}" alt="{{ l.titre }} — photo {{ loop.index }}" loading="lazy"></div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#lightbox-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Précédente</span></button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#lightbox-carousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Suivante</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

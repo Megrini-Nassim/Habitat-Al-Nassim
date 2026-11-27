@@ -1,0 +1,58 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+{% set r = reservation %}
+{% set confirmee = r.statut == 'confirmee' %}
+{% set reduction = r.prixNuit * r.nuits + r.fraisMenage + r.fraisService - r.total %}
+
+{% block title %}Réservation {{ r.reference }} — Al Nassim{% endblock %}
+
+{% block content %}
+<div class="container-lg py-5" style="max-width:980px">
+    <div class="text-center mb-5">
+        <div class="success-icon {{ confirmee ? '' : 'pending-icon' }} mx-auto mb-3"><i class="bi {{ confirmee ? 'bi-check-lg' : 'bi-hourglass-split' }}"></i></div>
+        {% if r.statut == 'confirmee' %}
+            <h1 class="h2">Votre séjour est confirmé !</h1>
+            <p class="text-muted">Préparez vos valises : {{ r.logementTitre }} vous attend le {{ r.dateArrivee|date('d/m/Y') }}.</p>
+        {% elseif r.statut == 'en_attente' %}
+            <h1 class="h2">Demande envoyée à l'hôte</h1>
+            <p class="text-muted">Vous recevrez une réponse en général sous 24 h. Les dates sont bloquées pour vous en attendant.</p>
+        {% else %}
+            <h1 class="h2">Réservation {{ r.statutLabel|lower }}</h1>
+        {% endif %}
+        <span class="status status-{{ r.statut }}">{{ r.statutLabel }}</span>
+        <span class="ms-2 small text-muted">Référence <strong class="text-body">{{ r.reference }}</strong></span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="border rounded-an-lg overflow-hidden">
+                {% if logement and logement.photos|length %}<img src="{{ logement.photos|first }}" alt="" class="w-100" style="height:240px;object-fit:cover">{% endif %}
+                <div class="p-4">
+                    <div class="small text-muted">{{ logement ? logement.type ~ ' · ' }}{{ r.ville }}</div>
+                    <h2 class="h5 mb-3">{{ r.logementTitre }}</h2>
+                    <div class="row g-3 small">
+                        <div class="col-6"><div class="text-muted">Arrivée</div><div class="fw-bold">{{ r.dateArrivee|date('d/m/Y') }}</div><div class="text-muted">à partir de 15h00</div></div>
+                        <div class="col-6"><div class="text-muted">Départ</div><div class="fw-bold">{{ r.dateDepart|date('d/m/Y') }}</div><div class="text-muted">avant 11h00</div></div>
+                        <div class="col-6"><div class="text-muted">Voyageurs</div><div class="fw-bold">{{ r.voyageurs }}</div></div>
+                        <div class="col-6"><div class="text-muted">Réservé par</div><div class="fw-bold">{{ r.voyageurNom }}</div></div>
+                    </div>
+                    {% if logement %}<a href="{{ logement.url }}" class="btn btn-outline-ink btn-sm mt-4">Voir l'annonce</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="border rounded-an-lg p-4">
+                <h2 class="h6 fw-bold mb-3">Détail du prix</h2>
+                <div class="price-lines small">
+                    <div><span>{{ r.prixNuit|dh }} x {{ app_pluriel(r.nuits, 'nuit') }}</span><span>{{ (r.prixNuit * r.nuits)|dh }}</span></div>
+                    {% if reduction > 0.5 %}<div class="discount"><span>Réduction longue durée</span><span>-{{ reduction|dh }}</span></div>{% endif %}
+                    {% if r.fraisMenage > 0 %}<div><span>Frais de ménage</span><span>{{ r.fraisMenage|dh }}</span></div>{% endif %}
+                    <div><span>Frais de service</span><span>{{ r.fraisService|dh }}</span></div>
+                    <div class="total fs-6"><span>Total (MAD)</span><span>{{ r.total|dh }}</span></div>
+                </div>
+                <p class="small text-muted mt-3 mb-0"><i class="bi bi-wallet2"></i> Le règlement s'effectue à l'arrivée auprès de l'hôte (espèces ou carte).</p>
+            </div>
+            <a href="{{ path('app_mes_reservations') }}" class="btn btn-ink w-100 mt-3">Voir mes voyages</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

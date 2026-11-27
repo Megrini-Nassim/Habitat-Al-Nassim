@@ -29,8 +29,14 @@
 security:
     # https://symfony.com/doc/current/security.html#b-configuring-how-users-are-loaded
     providers:
-        ibexa:
+        # Connexion avec l'identifiant OU l'adresse e-mail
+        ibexa_username:
             id: ibexa.security.user_provider
+        ibexa_email:
+            id: ibexa.security.user_provider.email
+        ibexa:
+            chain:
+                providers: [ibexa_username, ibexa_email]
     #!        in_memory:
     #!            memory: ~
 
@@ -71,13 +77,15 @@ security:
 
         ibexa_front:
             pattern: ^/
+            provider: ibexa
             user_checker: Ibexa\Core\MVC\Symfony\Security\UserChecker
             anonymous: ~
             ibexa_rest_session: ~
             form_login:
                 require_previous_session: false
                 csrf_token_generator: security.csrf.token_manager
-            logout: ~
+            logout:
+                target: /
 
         main:
             anonymous: ~

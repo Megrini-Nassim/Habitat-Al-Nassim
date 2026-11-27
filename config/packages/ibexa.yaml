@@ -2,6 +2,8 @@ parameters:
     locale_fallback: en
     ibexa.rest.csrf_token_intention: authenticate
     env(HTTPCACHE_PURGE_TYPE): local
+    # Page de connexion du site public aux couleurs d'Al Nassim
+    ibexa.site_access.config.site_group.security.login_template: '@@ibexadesign/user/connexion.html.twig'
 
 ibexa:
     http_cache:
@@ -35,23 +37,45 @@ ibexa:
                 icon_sets:
                     public_icons: /bundles/ibexaadminui/img/ibexa-icons.svg
                 default_icon_set: public_icons
+        site_group:
+            # Les pages affichent des données propres au visiteur (favoris, compte, disponibilités) :
+            # on désactive le cache HTTP des vues de contenu pour ne jamais servir la page d'un autre.
+            content:
+                view_cache: false
+            image_variations:
+                card:
+                    reference: null
+                    filters:
+                        - { name: geometry/scaledownonly, params: [720, 480] }
+                hero:
+                    reference: null
+                    filters:
+                        - { name: geometry/scaledownonly, params: [1600, 1067] }
             content_view:
                 full:
-                    programme_immobilier:
-                        template: "@ibexadesign/full/programme_immobilier.html.twig"
+                    accueil:
+                        template: "@ibexadesign/full/accueil.html.twig"
+                        controller: "App\\Controller\\SiteController::accueil"
                         match:
-                            Identifier\ContentType: programme_immobilier
+                            Id\Location: 2
+                    logement:
+                        template: "@ibexadesign/full/logement.html.twig"
+                        controller: "App\\Controller\\LogementController::voir"
+                        match:
+                            Identifier\ContentType: logement
+                    ville:
+                        template: "@ibexadesign/full/ville.html.twig"
+                        controller: "App\\Controller\\SiteController::ville"
+                        match:
+                            Identifier\ContentType: ville
                     actualite:
                         template: "@ibexadesign/full/actualite.html.twig"
+                        controller: "App\\Controller\\SiteController::article"
                         match:
                             Identifier\ContentType: actualite
-                    region:
-                        template: "@ibexadesign/full/region.html.twig"
-                        match:
-                            Identifier\ContentType: region
                     folder:
                         template: "@ibexadesign/full/folder.html.twig"
-                        controller: "App\\Controller\\FolderController::listAction"
+                        controller: "App\\Controller\\SiteController::dossier"
                         match:
                             Identifier\ContentType: folder
 

@@ -1,0 +1,20 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block title %}{{ villeNom ? 'Locations à ' ~ villeNom : 'Rechercher un logement' }} — Al Nassim{% endblock %}
+{% block header_search %}{% endblock %}
+
+{% block content %}
+<section class="bg-soft py-4 border-bottom">
+    <div class="container-xxl">
+        {% include '@ibexadesign/components/search_bar.html.twig' with {villes: villes, criteres: criteres} %}
+    </div>
+</section>
+
+{% include '@ibexadesign/components/resultats.html.twig' with {
+    criteres: criteres,
+    recherche: recherche,
+    catalogue: catalogue,
+    actionUrl: path('app_recherche'),
+    titre: villeNom ? 'Logements à ' ~ villeNom : 'Logements partout au Maroc',
+} %}
+{% endblock %}

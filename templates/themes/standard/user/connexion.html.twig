@@ -1,0 +1,45 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block title %}Connexion — Al Nassim{% endblock %}
+{% block header_search %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+{% set retour = app.request.query.get('retour', '/') %}
+{% set retour = (retour starts with '/' and not (retour starts with '//')) ? retour : '/' %}
+<div class="auth-wrap">
+    <div class="auth-visual" style="background-image:url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1400&q=75&fm=jpg')">
+        <p class="quote">« Les voyages forment la jeunesse, les riads la font rêver. »</p>
+    </div>
+    <div class="auth-form">
+        <div class="inner">
+            <h1 class="h3 mb-1">Bon retour parmi nous 👋</h1>
+            <p class="text-muted mb-4">Connectez-vous pour réserver et retrouver vos voyages.</p>
+
+            {% if error %}
+                <div class="alert alert-danger rounded-an small"><i class="bi bi-exclamation-circle"></i> Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.</div>
+            {% endif %}
+
+            <form action="{{ path('login_check') }}" method="post" class="d-grid gap-3">
+                <div class="form-floating">
+                    <input type="text" id="username" name="_username" class="form-control" value="{{ last_username|default(app.request.query.get('email')) }}" placeholder="vous@exemple.ma" required autofocus autocomplete="username">
+                    <label for="username">E-mail ou identifiant</label>
+                </div>
+                <div class="form-floating">
+                    <input type="password" id="password" name="_password" class="form-control" placeholder="Mot de passe" required autocomplete="current-password">
+                    <label for="password">Mot de passe</label>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <input type="hidden" name="_target_path" value="{{ retour }}">
+                <button type="submit" class="btn btn-brand py-3">Se connecter</button>
+            </form>
+
+            <div class="text-center my-4 text-muted small position-relative"><span class="bg-white px-2 position-relative" style="z-index:1">ou</span><hr class="position-absolute top-50 w-100 m-0"></div>
+            <a href="{{ path('app_inscription', {retour: retour}) }}" class="btn btn-outline-ink w-100 py-3">Créer un compte</a>
+            <p class="small text-muted mt-4 mb-0 text-center">
+                <a href="{{ path('ibexa.user.forgot_password') }}" class="text-decoration-underline text-muted">Mot de passe oublié ?</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

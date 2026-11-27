@@ -23,3 +23,8 @@ yarn-error.log
 ###> liip/imagine-bundle ###
 /public/media/cache/
 ###< liip/imagine-bundle ###
+
+/backups/
+
+# Images uploadees via Ibexa (recreees par app:location:install)
+/public/var/site/storage/

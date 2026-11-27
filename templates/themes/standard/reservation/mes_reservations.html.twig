@@ -1,0 +1,66 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block title %}Mes voyages — Al Nassim{% endblock %}
+
+{% macro voyage(r, logement, annulable) %}
+    <div class="trip-card mb-3">
+        {% if logement and logement.photos|length %}
+            <a href="{{ logement.url }}"><img src="{{ logement.photos|first }}" alt=""></a>
+        {% else %}
+            <div class="bg-soft rounded-an d-grid" style="height:140px"><i class="bi bi-house m-auto fs-2 text-muted"></i></div>
+        {% endif %}
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="status status-{{ r.statut }}">{{ r.statutLabel }}</span>
+                <span class="small text-muted">{{ r.reference }}</span>
+            </div>
+            <h3 class="h6 fw-bold mb-1">{{ r.logementTitre }}</h3>
+            <div class="small text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ r.ville }}</div>
+            <div class="small">
+                <i class="bi bi-calendar3"></i> {{ r.dateArrivee|date('d/m/Y') }} → {{ r.dateDepart|date('d/m/Y') }}
+                · {{ app_pluriel(r.nuits, 'nuit') }} · {{ app_pluriel(r.voyageurs, 'voyageur') }}
+            </div>
+        </div>
+        <div class="text-md-end">
+            <div class="fw-bold mb-2">{{ r.total|dh }}</div>
+            <div class="d-flex flex-md-column gap-2">
+                <a href="{{ path('app_reservation_confirmation', {reference: r.reference}) }}" class="btn btn-sm btn-outline-ink">Détails</a>
+                {% if annulable and r.annulable %}
+                    <form method="post" action="{{ path('app_reservation_annuler', {reference: r.reference}) }}" onsubmit="return confirm('Annuler cette réservation ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.reference) }}">
+                        <button class="btn btn-sm btn-link text-danger p-0">Annuler</button>
+                    </form>
+                {% endif %}
+                {% if r.terminee and r.statut == 'confirmee' and logement %}
+                    <a href="{{ logement.url }}#avis" class="btn btn-sm btn-link text-reset p-0"><i class="bi bi-star"></i> Donner mon avis</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block content %}
+{% import _self as m %}
+<div class="container-lg py-5" style="max-width:1040px">
+    <h1 class="h2 mb-4">Mes voyages</h1>
+
+    <h2 class="h5 fw-bold mb-3">À venir</h2>
+    {% for r in aVenir %}
+        {{ m.voyage(r, logements[r.logementId] ?? null, true) }}
+    {% else %}
+        <div class="empty-state mb-4">
+            <i class="bi bi-suitcase-lg"></i>
+            <h3 class="h5 mt-3">Aucun voyage prévu… pour l'instant !</h3>
+            <p class="text-muted">Il est temps de dépoussiérer vos valises et de préparer votre prochaine escapade.</p>
+            <a href="{{ path('app_recherche') }}" class="btn btn-brand btn-pill">Commencer à chercher</a>
+        </div>
+    {% endfor %}
+
+    {% if passees|length %}
+        <h2 class="h5 fw-bold mt-5 mb-3">Historique</h2>
+        {% for r in passees %}
+            {{ m.voyage(r, logements[r.logementId] ?? null, false) }}
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

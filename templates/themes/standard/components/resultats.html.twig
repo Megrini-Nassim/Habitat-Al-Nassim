@@ -1,0 +1,165 @@
+{# Résultats + filtres + carte. Variables : criteres, recherche, catalogue, actionUrl, titre #}
+{% set c = criteres %}
+{% set q = c.toQuery() %}
+{% set qCarte = {arrivee: q.arrivee ?? null, depart: q.depart ?? null, voyageurs: q.voyageurs ?? null}|filter(v => v is not null) %}
+
+<div class="results-bar">
+    <div class="container-xxl d-flex align-items-center gap-2 flex-wrap">
+        <form action="{{ actionUrl }}" method="get" class="d-flex gap-2 flex-wrap align-items-center flex-grow-1" id="quick-filters">
+            {% for k, v in q|filter((v, k) => k not in ['type', 'equipements', 'tri', 'instantane', 'coup_de_coeur']) %}
+                {% if not (actionUrl != path('app_recherche') and k == 'ville') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}
+            {% endfor %}
+            {% if c.tri != 'pertinence' %}<input type="hidden" name="tri" value="{{ c.tri }}">{% endif %}
+            {% for idx, type in catalogue.types %}
+                <label class="chip {{ idx in c.types ? 'active' }}" role="button">
+                    <input type="checkbox" class="d-none" name="type[]" value="{{ idx }}" {{ idx in c.types ? 'checked' }} data-autosubmit>
+                    <i class="bi {{ catalogue.typesIcones[idx] }}"></i> {{ type }}
+                </label>
+            {% endfor %}
+            {% for e in c.equipements %}<input type="hidden" name="equipements[]" value="{{ e }}">{% endfor %}
+            <label class="chip {{ c.instantane ? 'active' }}" role="button">
+                <input type="checkbox" class="d-none" name="instantane" value="1" {{ c.instantane ? 'checked' }} data-autosubmit>
+                <i class="bi bi-lightning-charge"></i> Instantané
+            </label>
+            {% if c.coupDeCoeur %}<input type="hidden" name="coup_de_coeur" value="1">{% endif %}
+        </form>
+        <button class="chip" type="button" data-bs-toggle="modal" data-bs-target="#filtres">
+            <i class="bi bi-sliders"></i> Filtres {% if c.nombreFiltresActifs() %}<span class="count">{{ c.nombreFiltresActifs() }}</span>{% endif %}
+        </button>
+    </div>
+</div>
+
+<div class="container-xxl py-4">
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h1 class="h4 mb-0">{{ titre }}</h1>
+                    <div class="text-muted small">
+                        {{ app_pluriel(recherche.total, 'logement') }}
+                        {% if c.hasDates() %} · du {{ c.arrivee|date('d/m') }} au {{ c.depart|date('d/m') }} ({{ app_pluriel(c.nuits(), 'nuit') }}){% endif %}
+                        {% if c.voyageurs > 1 %} · {{ c.voyageurs }} voyageurs{% endif %}
+                    </div>
+                </div>
+                <form action="{{ actionUrl }}" method="get" class="d-flex align-items-center gap-2">
+                    {% for k, v in q|filter((v, k) => k != 'tri') %}
+                        {% if v is iterable %}{% for item in v %}<input type="hidden" name="{{ k }}[]" value="{{ item }}">{% endfor %}
+                        {% elseif not (actionUrl != path('app_recherche') and k == 'ville') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}
+                    {% endfor %}
+                    <label for="tri" class="small text-muted text-nowrap">Trier par</label>
+                    <select id="tri" name="tri" class="form-select form-select-sm rounded-pill ps-3 pe-5" data-autosubmit style="width:auto">
+                        {% for k, label in catalogue.tris %}<option value="{{ k }}" {{ c.tri == k ? 'selected' }}>{{ label }}</option>{% endfor %}
+                    </select>
+                </form>
+            </div>
+
+            {% if recherche.resultats|length %}
+                <div class="row row-cols-1 row-cols-sm-2 g-4">
+                    {% for l in recherche.resultats %}
+                        <div class="col">{% include '@ibexadesign/components/logement_card.html.twig' with {l: l, query: qCarte, mapIndex: loop.index0 + (recherche.page - 1) * 12} %}</div>
+                    {% endfor %}
+                </div>
+
+                {% if recherche.pages > 1 %}
+                    <nav class="mt-5" aria-label="Pagination">
+                        <ul class="pagination justify-content-center">
+                            {% for p in 1..recherche.pages %}
+                                <li class="page-item {{ p == recherche.page ? 'active' }}"><a class="page-link" href="{{ actionUrl }}?{{ q|merge({page: p})|url_encode }}">{{ p }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-house-slash"></i>
+                    <h2 class="h5 mt-3">Aucun logement ne correspond</h2>
+                    <p class="text-muted">Essayez d'autres dates, retirez quelques filtres ou élargissez la destination.</p>
+                    <a href="{{ actionUrl }}" class="btn btn-outline-ink btn-pill">Effacer les filtres</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-xl-5 d-none d-xl-block" id="map-wrapper">
+            <div class="map-col">
+                <div id="map-resultats" data-points="{{ recherche.tousPourCarte|json_encode|e('html_attr') }}"></div>
+            </div>
+        </div>
+    </div>
+    <div class="d-xl-none text-center position-sticky bottom-0 pb-3" style="z-index:1010">
+        <button id="toggle-map" type="button" class="btn btn-ink btn-pill shadow"><i class="bi bi-map"></i> Afficher la carte</button>
+    </div>
+</div>
+
+{# ---------- Fenêtre « Filtres » #}
+<div class="modal fade" id="filtres" tabindex="-1" aria-labelledby="filtres-titre" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-md-down">
+        <form class="modal-content rounded-an-lg border-0" action="{{ actionUrl }}" method="get">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold mx-auto" id="filtres-titre">Filtres</h2>
+                <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body p-4">
+                {% for k in ['ville', 'arrivee', 'depart', 'voyageurs', 'tri'] %}
+                    {% if q[k] is defined and not (actionUrl != path('app_recherche') and k == 'ville') %}<input type="hidden" name="{{ k }}" value="{{ q[k] }}">{% endif %}
+                {% endfor %}
+
+                <div class="filter-group">
+                    <h3 class="h6 fw-bold">Prix par nuit</h3>
+                    <div class="row g-2">
+                        <div class="col"><div class="form-floating"><input type="number" min="0" step="50" class="form-control" id="prix_min" name="prix_min" value="{{ c.prixMin }}" placeholder="0"><label for="prix_min">Minimum (DH)</label></div></div>
+                        <div class="col"><div class="form-floating"><input type="number" min="0" step="50" class="form-control" id="prix_max" name="prix_max" value="{{ c.prixMax }}" placeholder="5000"><label for="prix_max">Maximum (DH)</label></div></div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3 class="h6 fw-bold">Type de logement</h3>
+                    <div class="row g-2">
+                        {% for idx, type in catalogue.types %}
+                            <div class="col-6 col-md-4 check-tile">
+                                <input type="checkbox" id="ft{{ idx }}" name="type[]" value="{{ idx }}" {{ idx in c.types ? 'checked' }}>
+                                <label for="ft{{ idx }}"><i class="bi {{ catalogue.typesIcones[idx] }} fs-5"></i> {{ type }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3 class="h6 fw-bold">Chambres</h3>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% for n in 0..5 %}
+                            <div class="check-tile"><input type="radio" id="fc{{ n }}" name="chambres" value="{{ n }}" {{ c.chambres == n ? 'checked' }}><label for="fc{{ n }}" class="px-3">{{ n == 0 ? 'Toutes' : n ~ '+' }}</label></div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3 class="h6 fw-bold">Équipements</h3>
+                    <div class="row g-2">
+                        {% for idx, nom in catalogue.equipements %}
+                            <div class="col-6 col-md-4 check-tile">
+                                <input type="checkbox" id="fe{{ idx }}" name="equipements[]" value="{{ idx }}" {{ idx in c.equipements ? 'checked' }}>
+                                <label for="fe{{ idx }}"><i class="bi {{ catalogue.equipementsIcones[idx] }}"></i> {{ nom }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3 class="h6 fw-bold">Options de réservation</h3>
+                    <div class="form-check form-switch d-flex justify-content-between ps-0 mb-3">
+                        <label class="form-check-label" for="f-instant"><span class="fw-semibold">Réservation instantanée</span><br><span class="small text-muted">Confirmée immédiatement, sans attendre l'hôte</span></label>
+                        <input class="form-check-input fs-4 ms-3" type="checkbox" role="switch" id="f-instant" name="instantane" value="1" {{ c.instantane ? 'checked' }}>
+                    </div>
+                    <div class="form-check form-switch d-flex justify-content-between ps-0">
+                        <label class="form-check-label" for="f-coeur"><span class="fw-semibold">Coups de cœur uniquement</span><br><span class="small text-muted">Les logements préférés des voyageurs</span></label>
+                        <input class="form-check-input fs-4 ms-3" type="checkbox" role="switch" id="f-coeur" name="coup_de_coeur" value="1" {{ c.coupDeCoeur ? 'checked' }}>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <a href="{{ actionUrl }}?{{ q|filter((v, k) => k in ['ville', 'arrivee', 'depart', 'voyageurs'] and not (actionUrl != path('app_recherche') and k == 'ville'))|url_encode }}" class="btn btn-link text-reset fw-semibold text-decoration-underline">Tout effacer</a>
+                <button type="submit" class="btn btn-ink px-4">Afficher les logements</button>
+            </div>
+        </form>
+    </div>
+</div>

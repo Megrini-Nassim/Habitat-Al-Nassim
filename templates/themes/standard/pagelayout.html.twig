@@ -2,186 +2,153 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Al Nassim - Portail National du Logement{% endblock %}</title>
-    
-    {# Polices & Icônes #}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Al Nassim — Locations de maisons, riads et villas au Maroc{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Réservez riads, villas, appartements et studios dans les plus belles villes du Maroc : Marrakech, Casablanca, Agadir, Fès, Chefchaouen…{% endblock %}">
+    <meta name="theme-color" content="#E0393E">
+    <meta name="csrf-favori" content="{{ csrf_token('favori') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2228%22 fill=%22%23E0393E%22/><path d=%22M50 22 22 46v32h20V60h16v18h20V46z%22 fill=%22white%22/></svg>">
 
-    <style>
-        :root {
-            --omrane-red: #E02F35;
-            --omrane-dark: #0F172A; /* Bleu nuit plus moderne */
-            --soft-gray: #F8FAFC;
-        }
-
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--soft-gray);
-            color: #1e293b;
-        }
-
-        /* Navbar Modernisée */
-        .navbar {
-            background: rgba(15, 23, 42, 0.95) !important;
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .navbar-brand {
-            font-size: 1.5rem;
-            letter-spacing: -0.5px;
-        }
-
-        .nav-link {
-            font-weight: 500;
-            padding: 0.5rem 1.2rem !important;
-            transition: all 0.3s;
-            opacity: 0.9;
-        }
-
-        .nav-link:hover {
-            color: var(--omrane-red) !important;
-            opacity: 1;
-        }
-
-        .nav-link.active {
-            color: var(--omrane-red) !important;
-        }
-
-        /* Bouton Spécial Projets */
-        .btn-cta {
-            background: var(--omrane-red);
-            color: white !important;
-            border-radius: 50px;
-            padding: 0.6rem 1.5rem !important;
-            margin-left: 10px;
-        }
-
-        /* Main Content */
-        main {
-            min-height: 80vh;
-            padding-top: 20px;
-        }
-
-        /* Footer Institutionnel */
-        footer {
-            background-color: var(--omrane-dark);
-            color: #94a3b8;
-            padding: 60px 0 30px;
-        }
-
-        .footer-title {
-            color: white;
-            font-weight: 700;
-            margin-bottom: 20px;
-            font-size: 1.1rem;
-        }
-
-        .footer-link {
-            color: #94a3b8;
-            text-decoration: none;
-            transition: 0.3s;
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .footer-link:hover { color: white; transform: translateX(5px); }
-
-        .copyright-bar {
-            border-top: 1px solid rgba(255,255,255,0.05);
-            margin-top: 40px;
-            padding-top: 25px;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=2" rel="stylesheet">
     {% block stylesheets %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/">
-            <span class="text-white">Al</span><span style="color: var(--omrane-red);">Nassim</span>
+{% set connecte = is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+{% set nbFavoris = connecte ? app_favoris_ids()|length : 0 %}
+
+<header class="site-header">
+    <div class="container-xxl d-flex align-items-center justify-content-between gap-3">
+        <a href="/" class="brand" aria-label="Al Nassim — accueil">
+            <span class="brand-mark"><i class="bi bi-house-heart-fill"></i></span>
+            <span>Al<b>Nassim</b></span>
         </a>
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav ms-auto align-items-center">
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/">Accueil</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/residence-al-nassim-bahr">Programmes</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/al-nassim-lance-500-logements-sociaux-a-casablanca">Actualités</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="/rabat-sale-kenitra">Régions</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link btn-cta shadow-sm" href="/contact">Nous Contacter</a>
-                </li>
-            </ul>
-        </div>
+
+        {% block header_search %}
+            <a href="{{ path('app_recherche') }}" class="header-search d-none d-md-flex">
+                <span>Où partez-vous ?</span><span class="sep"></span>
+                <span class="muted">Dates</span><span class="sep"></span>
+                <span class="muted">Voyageurs</span>
+                <span class="go"><i class="bi bi-search"></i></span>
+            </a>
+        {% endblock %}
+
+        <nav class="d-flex align-items-center gap-1">
+            <a href="/villes" class="nav-link-an d-none d-lg-inline-block">Destinations</a>
+            <a href="/blog" class="nav-link-an d-none d-lg-inline-block">Guides</a>
+            <div class="dropdown">
+                <button class="user-menu-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+                    <i class="bi bi-list fs-5"></i>
+                    {% if connecte %}
+                        <span class="avatar brand-bg">{{ app.user.apiUser.contentInfo.name|first|upper }}</span>
+                    {% else %}
+                        <span class="avatar"><i class="bi bi-person-fill"></i></span>
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end mt-2">
+                    {% if connecte %}
+                        <li class="px-3 py-2"><div class="small text-muted">Connecté en tant que</div><div class="fw-bold">{{ app.user.apiUser.contentInfo.name }}</div></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('app_mes_reservations') }}"><i class="bi bi-suitcase-lg"></i> Mes voyages</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_favoris') }}"><i class="bi bi-heart"></i> Favoris <span id="favoris-count" class="badge-count" {{ nbFavoris == 0 ? 'hidden' }}>{{ nbFavoris }}</span></a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% if app_est_gestionnaire() %}
+                            <li><a class="dropdown-item" href="/admin/gestion/reservations"><i class="bi bi-speedometer2"></i> Espace gestion</a></li>
+                        {% endif %}
+                        <li><a class="dropdown-item" href="{{ path('logout') }}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item fw-bold" href="{{ path('login', {retour: app.request.requestUri}) }}"><i class="bi bi-box-arrow-in-right"></i> Connexion</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_inscription', {retour: app.request.requestUri}) }}"><i class="bi bi-person-plus"></i> Inscription</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/villes"><i class="bi bi-geo-alt"></i> Destinations</a></li>
+                        <li><a class="dropdown-item" href="/blog"><i class="bi bi-journal-text"></i> Guides de voyage</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
     </div>
-</nav>
+</header>
+
+{% set flashes = app.flashes %}
+{% if flashes|length %}
+    <div class="flash-stack" role="status">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show mb-0">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}
 
 <main>
     {% block content %}{% endblock %}
 </main>
 
-<footer>
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 mb-4 mb-lg-0">
-                <h5 class="footer-title">Al Nassim</h5>
-                <p class="small pe-lg-5">
-                    Portail de référence pour l'habitat et le logement social au Maroc. Nous facilitons l'accès à la propriété pour tous.
-                </p>
-                <div class="d-flex gap-3 mt-3">
-                    <a href="#" class="text-white"><i class="bi bi-facebook"></i></a>
-                    <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
-                    <a href="#" class="text-white"><i class="bi bi-twitter-x"></i></a>
-                </div>
-            </div>
-            <div class="col-6 col-lg-2">
-                <h6 class="footer-title">Navigation</h6>
-                <a href="/" class="footer-link small">Accueil</a>
-                <a href="/residence-al-nassim-bahr" class="footer-link small">Programmes</a>
-                <a href="/rabat-sale-kenitra" class="footer-link small">Régions</a>
-            </div>
-            <div class="col-6 col-lg-2">
-                <h6 class="footer-title">Légal</h6>
-                <a href="#" class="footer-link small">Mentions légales</a>
-                <a href="#" class="footer-link small">Confidentialité</a>
-                <a href="#" class="footer-link small">Contact</a>
-            </div>
+{% block footer %}
+<footer class="site-footer">
+    <div class="container-xxl">
+        <div class="row g-4">
             <div class="col-lg-4">
-                <h6 class="footer-title">Newsletter</h6>
-                <p class="small">Restez informé des nouveaux programmes.</p>
-                <div class="input-group mb-3 shadow-sm">
-                    <input type="text" class="form-control border-0" placeholder="Votre email">
-                    <button class="btn btn-danger px-3"><i class="bi bi-send"></i></button>
+                <a href="/" class="brand mb-3"><span class="brand-mark"><i class="bi bi-house-heart-fill"></i></span><span>Al<b>Nassim</b></span></a>
+                <p class="text-muted pe-lg-5">Des riads, villas et appartements soigneusement sélectionnés dans les plus belles villes du Maroc. Réservez en quelques clics, voyagez l'esprit léger.</p>
+                <div class="social d-flex gap-2">
+                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
                 </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Destinations</h6>
+                {% for v in app_villes()|slice(0, 6) %}
+                    <a href="{{ v.url }}">{{ v.nom }}</a>
+                {% endfor %}
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Voyageurs</h6>
+                <a href="{{ path('app_recherche') }}">Rechercher un logement</a>
+                <a href="{{ path('app_mes_reservations') }}">Mes voyages</a>
+                <a href="{{ path('app_favoris') }}">Mes favoris</a>
+                <a href="/blog">Guides de voyage</a>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Assistance</h6>
+                <a href="#">Centre d'aide</a>
+                <a href="#">Conditions d'annulation</a>
+                <a href="#">Sécurité</a>
+                <a href="mailto:contact@alnassim.ma">Nous contacter</a>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Al Nassim</h6>
+                <a href="#">À propos</a>
+                <a href="#">Devenir hôte</a>
+                <a href="#">Mentions légales</a>
+                <a href="#">Confidentialité</a>
             </div>
         </div>
-        
-        <div class="row copyright-bar">
-            <div class="col-md-12 text-center">
-                <p class="mb-0 small">© {{ "now"|date("Y") }} Al Nassim — Tous droits réservés</p>
-                <p class="text-muted" style="font-size: 0.7rem;">Plateforme propulsée par Ibexa DXP</p>
-            </div>
+        <div class="bottom d-flex flex-wrap justify-content-between gap-2 small">
+            <span>© {{ "now"|date("Y") }} Al Nassim · Tous droits réservés</span>
+            <span><i class="bi bi-globe2"></i> Français (MA) · DH — MAD</span>
         </div>
     </div>
 </footer>
+{% endblock %}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% block javascripts_before %}{% endblock %}
+<script src="{{ asset('js/app.js') }}?v=2"></script>
 {% block javascripts %}{% endblock %}
 </body>
 </html>

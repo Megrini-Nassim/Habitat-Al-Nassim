@@ -1,0 +1,25 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block title %}Mes favoris — Al Nassim{% endblock %}
+
+{% block content %}
+<div class="container-xxl py-5">
+    <h1 class="h2 mb-1">Mes favoris</h1>
+    <p class="text-muted mb-4">{{ app_pluriel(logements|length, 'logement enregistré', 'logements enregistrés') }}</p>
+
+    {% if logements|length %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" data-favori-page>
+            {% for l in logements %}
+                <div class="col">{% include '@ibexadesign/components/logement_card.html.twig' with {l: l} %}</div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-heart"></i>
+            <h2 class="h5 mt-3">Aucun favori pour le moment</h2>
+            <p class="text-muted">Cliquez sur le cœur d'une annonce pour l'enregistrer ici.</p>
+            <a href="{{ path('app_recherche') }}" class="btn btn-brand btn-pill">Explorer les logements</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

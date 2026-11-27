@@ -1,0 +1,94 @@
+{% extends "@ibexadesign/ui/layout.html.twig" %}
+
+{% block title %}Réservations — Al Nassim{% endblock %}
+{% block body_class %}ibexa-app-reservations{% endblock %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
+        { value: 'Contenu' },
+        { value: 'Réservations' },
+    ]} %}
+{% endblock %}
+
+{% block header %}
+    {% include '@ibexadesign/ui/page_title.html.twig' with { title: 'Réservations' } %}
+{% endblock %}
+
+{% block content %}
+<style>
+    .an-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .an-kpi { background: #fff; border: 1px solid #e0e0e8; border-radius: 12px; padding: 16px 20px; color: inherit; text-decoration: none; display: block; }
+    .an-kpi:hover, .an-kpi.active { border-color: #4191ff; box-shadow: 0 0 0 1px #4191ff; text-decoration: none; }
+    .an-kpi .n { font-size: 26px; font-weight: 700; }
+    .an-kpi .l { color: #71717a; font-size: 13px; }
+    .an-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .an-badge.confirmee { background: #e7f6ec; color: #1e7b44; }
+    .an-badge.en_attente { background: #fff4de; color: #a1660a; }
+    .an-badge.annulee, .an-badge.refusee { background: #f1f1f3; color: #6a6a72; }
+    .an-actions form { display: inline; }
+    .an-table td { vertical-align: middle; }
+</style>
+
+<section class="container ibexa-container">
+    <div class="an-kpis">
+        <a class="an-kpi {{ statutActif is null ? 'active' }}" href="{{ path('app_admin_reservations') }}">
+            <div class="n">{{ compteurs|reduce((a, b) => a + b, 0) }}</div><div class="l">Toutes les réservations</div>
+        </a>
+        {% for cle, label in statuts %}
+            <a class="an-kpi {{ statutActif == cle ? 'active' }}" href="{{ path('app_admin_reservations', {statut: cle}) }}">
+                <div class="n">{{ compteurs[cle] }}</div><div class="l">{{ label }}</div>
+            </a>
+        {% endfor %}
+        <div class="an-kpi">
+            <div class="n">{{ chiffreAffaires|number_format(0, ',', ' ') }} DH</div><div class="l">Chiffre d'affaires confirmé</div>
+        </div>
+    </div>
+
+    <div class="ibexa-table-header"><div class="ibexa-table-header__headline">{{ reservations|length }} réservation(s){{ statutActif ? ' — ' ~ statuts[statutActif]|lower }}</div></div>
+    <table class="ibexa-table table an-table">
+        <thead>
+            <tr class="ibexa-table__head-row">
+                <th class="ibexa-table__header-cell">Référence</th>
+                <th class="ibexa-table__header-cell">Logement</th>
+                <th class="ibexa-table__header-cell">Voyageur</th>
+                <th class="ibexa-table__header-cell">Séjour</th>
+                <th class="ibexa-table__header-cell">Total</th>
+                <th class="ibexa-table__header-cell">Statut</th>
+                <th class="ibexa-table__header-cell">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in reservations %}
+            <tr class="ibexa-table__row">
+                <td class="ibexa-table__cell"><strong>{{ r.reference }}</strong><br><small class="text-muted">{{ r.createdAt|date('d/m/Y H:i') }}</small></td>
+                <td class="ibexa-table__cell">{{ r.logementTitre }}<br><small class="text-muted">{{ r.ville }}</small></td>
+                <td class="ibexa-table__cell">{{ r.voyageurNom }}<br><small><a href="mailto:{{ r.voyageurEmail }}">{{ r.voyageurEmail }}</a>{{ r.telephone ? ' · ' ~ r.telephone }}</small>
+                    {% if r.message %}<br><small class="text-muted" title="{{ r.message }}">💬 {{ r.message|u.truncate(60, '…') }}</small>{% endif %}</td>
+                <td class="ibexa-table__cell">{{ r.dateArrivee|date('d/m/Y') }} → {{ r.dateDepart|date('d/m/Y') }}<br><small class="text-muted">{{ r.nuits }} nuit(s) · {{ r.voyageurs }} voy.</small></td>
+                <td class="ibexa-table__cell"><strong>{{ r.total|number_format(0, ',', ' ') }} DH</strong></td>
+                <td class="ibexa-table__cell"><span class="an-badge {{ r.statut }}">{{ r.statutLabel }}</span></td>
+                <td class="ibexa-table__cell an-actions">
+                    {% set actions = {
+                        en_attente: [['confirmee', 'Confirmer', 'ibexa-btn--primary'], ['refusee', 'Refuser', 'ibexa-btn--secondary']],
+                        confirmee: [['annulee', 'Annuler', 'ibexa-btn--secondary']],
+                        annulee: [],
+                        refusee: [],
+                    } %}
+                    {% for a in actions[r.statut] ?? [] %}
+                        <form method="post" action="{{ path('app_admin_reservation_statut', {id: r.id, statut: statutActif}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('statut' ~ r.id) }}">
+                            <input type="hidden" name="statut" value="{{ a[0] }}">
+                            <button class="btn ibexa-btn ibexa-btn--small {{ a[2] }}" type="submit">{{ a[1] }}</button>
+                        </form>
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endfor %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="ibexa-table__cell text-center text-muted py-4">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

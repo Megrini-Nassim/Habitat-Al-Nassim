@@ -1,0 +1,35 @@
+{# Carte d'un logement. Variables : l (tableau LogementPresenter), query (paramètres à transmettre), mapIndex (optionnel) #}
+{% set favoris = app_favoris_ids() %}
+{% set estFavori = l.id in favoris %}
+{% set lien = l.url ~ (query is defined and query ? '?' ~ query|url_encode : '') %}
+<article class="listing-card" {% if mapIndex is defined %}data-map-index="{{ mapIndex }}"{% endif %}>
+    <div class="media">
+        {% if l.coupDeCoeur %}<span class="badge-top"><i class="bi bi-award-fill text-brand"></i> Coup de cœur</span>{% endif %}
+        <button type="button" class="fav-btn" data-favori="{{ l.id }}" data-url="{{ path('app_favori_basculer', {id: l.id}) }}"
+                aria-pressed="{{ estFavori ? 'true' : 'false' }}" aria-label="Ajouter aux favoris">
+            <i class="bi {{ estFavori ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+        </button>
+        <div class="slides">
+            {% for photo in l.photos %}
+                <img src="{{ photo }}" alt="{{ l.titre }} — photo {{ loop.index }}" loading="lazy">
+            {% else %}
+                <div class="w-100 h-100 d-grid place-items-center text-muted"><i class="bi bi-image fs-1 m-auto"></i></div>
+            {% endfor %}
+        </div>
+        {% if l.photos|length > 1 %}
+            <button class="nav-arrow prev" type="button" aria-label="Photo précédente"><i class="bi bi-chevron-left"></i></button>
+            <button class="nav-arrow next" type="button" aria-label="Photo suivante"><i class="bi bi-chevron-right"></i></button>
+            <div class="dots">{% for p in l.photos %}<span class="{{ loop.first ? 'on' }}"></span>{% endfor %}</div>
+        {% endif %}
+        <a href="{{ lien }}" class="stretched" aria-label="{{ l.titre }}"></a>
+    </div>
+    <a href="{{ lien }}" class="info d-block text-reset">
+        <div class="title-row">
+            <span class="text-truncate">{{ l.type }} · {{ l.ville }}</span>
+            <span class="rating"><i class="bi bi-star-fill"></i> {{ l.note|note }}{% if l.nbAvis %} <span class="text-muted">({{ l.nbAvis }})</span>{% endif %}</span>
+        </div>
+        <div class="sub text-truncate">{{ l.titre }}</div>
+        <div class="sub">{{ app_pluriel(l.capacite, 'voyageur') }} · {{ app_pluriel(l.chambres, 'chambre') }}{% if l.instantane %} · <i class="bi bi-lightning-charge-fill text-warning"></i> Instantané{% endif %}</div>
+        <div class="price"><b>{{ l.prix|dh }}</b> <span class="text-muted">/ nuit</span></div>
+    </a>
+</article>

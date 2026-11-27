@@ -1,0 +1,41 @@
+{# Barre de recherche. Variables : villes, criteres (optionnel) #}
+{% set c = criteres is defined ? criteres : null %}
+<form action="{{ path('app_recherche') }}" method="get" class="search-bar" data-search-dates role="search">
+    <div class="field">
+        <label for="sb-ville">Destination</label>
+        <select id="sb-ville" name="ville" class="form-select">
+            <option value="">Partout au Maroc</option>
+            {% for v in villes %}
+                <option value="{{ v.locationId }}" {{ c and c.ville == v.locationId ? 'selected' }}>{{ v.nom }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="sb-arrivee">Arrivée</label>
+        <input id="sb-arrivee" class="form-control" data-show="arrivee" placeholder="Quand ?" readonly>
+        <input type="hidden" name="arrivee" value="{{ c and c.arrivee ? c.arrivee|date('Y-m-d') }}">
+    </div>
+    <div class="field">
+        <label for="sb-depart">Départ</label>
+        <input id="sb-depart" class="form-control" data-show="depart" placeholder="Quand ?" readonly>
+        <input type="hidden" name="depart" value="{{ c and c.depart ? c.depart|date('Y-m-d') }}">
+    </div>
+    <div class="field dropdown">
+        <label>Voyageurs</label>
+        <div class="text-truncate" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false" style="font-size:.92rem">
+            <span data-voyageurs-label="sb-voyageurs">1 voyageur</span>
+        </div>
+        <div class="dropdown-menu p-3" data-keep-open>
+            <div class="d-flex justify-content-between align-items-center gap-4">
+                <div><div class="fw-bold">Voyageurs</div><div class="small text-muted">Adultes et enfants</div></div>
+                <div class="stepper" data-stepper>
+                    <button type="button" data-dec aria-label="Moins"><i class="bi bi-dash"></i></button>
+                    <output>1</output>
+                    <button type="button" data-inc aria-label="Plus"><i class="bi bi-plus"></i></button>
+                    <input type="hidden" id="sb-voyageurs" name="voyageurs" value="{{ c ? c.voyageurs : 1 }}" min="1" max="16">
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-brand btn-search" type="submit"><i class="bi bi-search"></i><span>Rechercher</span></button>
+</form>

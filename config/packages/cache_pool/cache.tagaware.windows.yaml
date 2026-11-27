@@ -1,0 +1,23 @@
+# Cache fichier compatible Windows (développement local).
+#
+# L'adaptateur par défaut (FilesystemTagAwareAdapter) stocke les tags sous forme de liens
+# symboliques, que Windows refuse sans droits administrateur : rien n'était mis en cache.
+# Ici les tags sont stockés comme des entrées normales (TagAwareAdapter).
+#
+# Activation : CACHE_POOL=cache.tagaware.windows dans .env.local
+parameters:
+    cache_namespace: '%env(CACHE_NAMESPACE)%'
+
+services:
+    cache.tagaware.windows.items:
+        parent: cache.adapter.filesystem
+        tags:
+            -   name: cache.pool
+                clearer: cache.app_clearer
+                namespace: '%cache_namespace%'
+
+    cache.tagaware.windows:
+        public: true
+        class: Symfony\Component\Cache\Adapter\TagAwareAdapter
+        arguments:
+            - '@cache.tagaware.windows.items'

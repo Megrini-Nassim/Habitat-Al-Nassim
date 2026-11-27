@@ -1,0 +1,158 @@
+{% extends "@ibexadesign/pagelayout.html.twig" %}
+
+{% block header_search %}{% endblock %}
+
+{% block content %}
+{# ---------------- HERO #}
+<section class="hero">
+    <div class="hero-bg" style="background-image:url('{{ (villes|first).imageHero|default('') }}')"></div>
+    <div class="container-xxl py-5">
+        <span class="eyebrow text-white-50 d-inline-block mb-3"><i class="bi bi-stars"></i> {{ stats.logements }} logements · {{ stats.villes }} villes</span>
+        <h1 class="mb-3">Trouvez le logement idéal pour votre séjour au Maroc</h1>
+        <p class="lead mb-4">Riads authentiques, villas avec piscine, appartements en bord de mer… Réservez en quelques clics, en toute confiance.</p>
+        {% include '@ibexadesign/components/search_bar.html.twig' with {villes: villes} %}
+    </div>
+</section>
+
+{# ---------------- TYPES #}
+<section class="section-sm">
+    <div class="container-xxl">
+        <div class="cat-strip justify-content-lg-center">
+            <a class="cat-item active" href="{{ path('app_recherche') }}"><i class="bi bi-grid"></i>Tous</a>
+            {% for idx, type in types %}
+                <a class="cat-item" href="{{ path('app_recherche', {'type[]': idx}) }}"><i class="bi {{ typesIcones[idx] }}"></i>{{ type }}s</a>
+            {% endfor %}
+            <a class="cat-item" href="{{ path('app_recherche', {'equipements[]': 2}) }}"><i class="bi bi-water"></i>Piscine</a>
+            <a class="cat-item" href="{{ path('app_recherche', {'equipements[]': 9}) }}"><i class="bi bi-tsunami"></i>Vue mer</a>
+            <a class="cat-item" href="{{ path('app_recherche', {instantane: 1}) }}"><i class="bi bi-lightning-charge"></i>Instantané</a>
+        </div>
+    </div>
+</section>
+
+{# ---------------- DESTINATIONS #}
+<section class="pb-5">
+    <div class="container-xxl">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <div>
+                <span class="eyebrow">Destinations</span>
+                <h2 class="section-title">Où partir cette saison ?</h2>
+            </div>
+            <a href="/villes" class="btn btn-outline-ink btn-pill">Toutes les villes <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3 g-lg-4">
+            {% for v in villes|slice(0, 6) %}
+                <div class="col-6 col-md-4 col-xl-2 reveal">
+                    <a href="{{ v.url }}" class="city-card">
+                        {% if v.image %}<img src="{{ v.image }}" alt="{{ v.nom }}" loading="lazy">{% endif %}
+                        <span class="pill">{{ app_pluriel(v.nombre, 'logement') }}</span>
+                        <div class="body">
+                            <h3>{{ v.nom }}</h3>
+                            <div class="meta">{% if v.prixMin %}dès {{ v.prixMin|dh }} / nuit{% else %}Bientôt disponible{% endif %}</div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ---------------- COUPS DE CŒUR #}
+<section class="section bg-soft">
+    <div class="container-xxl">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <div>
+                <span class="eyebrow">Sélection</span>
+                <h2 class="section-title">Nos coups de cœur</h2>
+                <p class="section-sub mb-0">Des logements adorés par les voyageurs, vérifiés par notre équipe.</p>
+            </div>
+            <a href="{{ path('app_recherche', {tri: 'note'}) }}" class="btn btn-outline-ink btn-pill">Voir tout <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            {% for l in coupsDeCoeur %}
+                <div class="col reveal">{% include '@ibexadesign/components/logement_card.html.twig' with {l: l} %}</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ---------------- COMMENT ÇA MARCHE #}
+<section class="section">
+    <div class="container-xxl">
+        <div class="text-center mb-5">
+            <span class="eyebrow">Simple et rapide</span>
+            <h2 class="section-title">Réservez en 3 étapes</h2>
+        </div>
+        <div class="row g-4">
+            {% set etapes = [
+                {icon: 'bi-search-heart', titre: 'Cherchez', texte: 'Filtrez par ville, dates, budget, nombre de voyageurs et équipements : piscine, wifi, vue mer…'},
+                {icon: 'bi-calendar2-check', titre: 'Réservez', texte: 'Choisissez vos dates dans le calendrier, le prix total s\'affiche tout de suite, sans frais cachés.'},
+                {icon: 'bi-luggage', titre: 'Profitez', texte: 'Retrouvez vos réservations dans « Mes voyages » et partagez votre avis après le séjour.'},
+            ] %}
+            {% for e in etapes %}
+                <div class="col-md-4 reveal">
+                    <div class="step-card">
+                        <div class="step-icon"><i class="bi {{ e.icon }}"></i></div>
+                        <div class="text-muted small fw-bold mb-1">Étape {{ loop.index }}</div>
+                        <h3 class="h5">{{ e.titre }}</h3>
+                        <p class="text-muted mb-0">{{ e.texte }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{# ---------------- CONFIANCE #}
+<section class="pb-5">
+    <div class="container-xxl">
+        <div class="cta-band">
+            <div class="zellige"></div>
+            <div class="row align-items-center g-4 position-relative">
+                <div class="col-lg-6">
+                    <span class="eyebrow">Pourquoi Al Nassim</span>
+                    <h2 class="text-white mt-2 mb-3">Le meilleur de l'hospitalité marocaine, en toute sérénité.</h2>
+                    <ul class="list-unstyled text-white-50 mb-4">
+                        <li class="mb-2"><i class="bi bi-patch-check-fill text-white me-2"></i>Logements vérifiés et photos réelles</li>
+                        <li class="mb-2"><i class="bi bi-shield-lock-fill text-white me-2"></i>Réservation sécurisée, confirmation immédiate</li>
+                        <li class="mb-2"><i class="bi bi-headset text-white me-2"></i>Assistance en français et en arabe, 7j/7</li>
+                    </ul>
+                    <a href="{{ path('app_recherche') }}" class="btn btn-brand btn-pill px-4">Trouver mon logement</a>
+                </div>
+                <div class="col-lg-6">
+                    <div class="row text-center g-4">
+                        <div class="col-4"><div class="stat text-white">{{ stats.logements }}</div><div class="small text-white-50">logements</div></div>
+                        <div class="col-4"><div class="stat text-white">{{ stats.villes }}</div><div class="small text-white-50">villes</div></div>
+                        <div class="col-4"><div class="stat text-white">{{ stats.avis }}</div><div class="small text-white-50">avis voyageurs</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------------- BLOG #}
+{% if articles|length %}
+<section class="section pt-4">
+    <div class="container-xxl">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <div>
+                <span class="eyebrow">Inspiration</span>
+                <h2 class="section-title">Guides de voyage</h2>
+            </div>
+            <a href="/blog" class="btn btn-outline-ink btn-pill">Tous les guides <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for a in articles %}
+                <div class="col-md-4 reveal">
+                    <a href="{{ a.url }}" class="post-card">
+                        <div class="img">{% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy">{% endif %}</div>
+                        <div class="small text-muted mb-1">{{ a.date ? a.date|date('d/m/Y') }}</div>
+                        <h3>{{ a.titre }}</h3>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
